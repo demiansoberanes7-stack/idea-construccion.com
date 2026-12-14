@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Métricas de Interacción | idëa Arquitectura y Construcción</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="../logo-idea.png">
+<style>
+:root{--navy:#0F3B5E;--green:#4EAA61;--cream:#f5f6f2;--line:#dfe5e0;--muted:#5a6973}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:#14232d}
+header{background:white;border-bottom:1px solid var(--line);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--navy)}
+.brand img{width:38px;height:44px;object-fit:contain}
+.brand strong{font-size:20px;letter-spacing:-.5px;display:block}
+.brand small{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:white;color:var(--navy);padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none;border-radius:4px}
+.btn-primary{background:var(--navy);color:white;border-color:var(--navy)}
+.btn-danger{color:#9b2c2c;border-color:#f0caca}
+main{width:min(1160px,100% - 32px);margin:28px auto 60px}
+h1{font-size:28px;letter-spacing:-1px;margin:0 0 6px;color:var(--navy)}
+.subtitle{margin:0 0 24px;font-size:13px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:26px}
+.card{background:white;border:1px solid var(--line);padding:20px;border-radius:6px}
+.kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700}
+.kpi-val{font-size:32px;font-weight:700;color:var(--navy);margin:8px 0 4px;letter-spacing:-1px}
+.kpi-sub{font-size:12px;color:var(--green);font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:780px){.grid{grid-template-columns:1fr}}
+.card h2{font-size:16px;margin:0 0 14px;color:var(--navy);display:flex;justify-content:space-between;align-items:center}
+.bar-row{margin-bottom:12px}
+.bar-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;color:#273842}
+.bar-track{height:9px;background:#eaf0ec;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--navy),var(--green));border-radius:99px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #edf1ee}
+th{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.empty{font-size:13px;color:var(--muted);padding:16px 0}
+.note{margin-top:24px;padding:14px 18px;background:#eef4f1;border-left:3px solid var(--green);font-size:12px;color:#2c4237;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="../">
+    <img src="../logo-idea.png" alt="idëa">
+    <div><strong>idëa</strong><small>Panel de Métricas</small></div>
+  </a>
+  <div class="actions">
+    <a class="btn" href="../">← Volver al sitio</a>
+    <button class="btn btn-primary" id="exportCsv" type="button">Exportar CSV</button>
+    <button class="btn btn-danger" id="resetBtn" type="button">Reiniciar datos</button>
+  </div>
+</header>
+
+<main>
+  <h1>Interacción del negocio</h1>
+  <p class="subtitle">Seguimiento de clics en botones, profundidad de scroll y tiempo de permanencia por sección.</p>
+
+  <section class="kpis">
+    <div class="card"><div class="kpi-label">Visitas registradas</div><div class="kpi-val" id="kVisits">0</div><div class="kpi-sub" id="kDevices">—</div></div>
+    <div class="card"><div class="kpi-label">Clics en botones</div><div class="kpi-val" id="kClicks">0</div><div class="kpi-sub">Interacciones totales</div></div>
+    <div class="card"><div class="kpi-label">Clics a WhatsApp</div><div class="kpi-val" id="kWa">0</div><div class="kpi-sub">Intención de contacto</div></div>
+    <div class="card"><div class="kpi-label">Scroll promedio</div><div class="kpi-val" id="kScroll">0%</div><div class="kpi-sub">Profundidad de lectura</div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Tiempo por sección <span>(segundos)</span></h2>
+      <div id="sectionsBox"></div>
+    </div>
+    <div class="card">
+      <h2>Clics por botón / acción</h2>
+      <div id="clicksBox"></div>
+    </div>
+    <div class="card">
+      <h2>Embudo de scroll</h2>
+      <div id="scrollBox"></div>
+    </div>
+    <div class="card">
+      <h2>Últimas interacciones</h2>
+      <div id="recentBox"></div>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>Nota técnica:</strong> Estas métricas se registran en tiempo real desde la actividad del navegador (<code>localStorage</code>) sin cookies de terceros ni backend externo. Para consolidar métricas globales de todos los visitantes en la nube, se puede conectar este mismo evento a Google Analytics 4 o Supabase.
+  </div>
+</main>
+
+<script>
+(() => {
+  const KEY = 'idea_analytics_v1';
+  const load = () => {
+    try { return JSON.parse(localStorage.getItem(KEY)) || { visits: 0, devices: { mobile: 0, desktop: 0 }, clicks: {}, sections: {}, scroll: { 25: 0, 50: 0, 75: 0, 100: 0 }, maxScrollSum: 0, recent: [] }; }
+    catch { return { visits: 0, devices: { mobile: 0, desktop: 0 }, clicks: {}, sections: {}, scroll: { 25: 0, 50: 0, 75: 0, 100: 0 }, maxScrollSum: 0, recent: [] }; }
+  };
+
+  const render = () => {
+    const d = load();
+    const totalClicks = Object.values(d.clicks || {}).reduce((a, b) => a + b, 0);
+    const waClicks = Object.entries(d.clicks || {}).filter(([k]) => /whatsapp/i.test(k)).reduce((a, [, v]) => a + v, 0);
+    const avgScroll = d.visits ? Math.round((d.maxScrollSum || 0) / d.visits) : 0;
+
+    document.getElementById('kVisits').textContent = d.visits || 0;
+    document.getElementById('kDevices').textContent = `Móvil: ${d.devices?.mobile || 0} · Escritorio: ${d.devices?.desktop || 0}`;
+    document.getElementById('kClicks').textContent = totalClicks;
+    document.getElementById('kWa').textContent = waClicks;
+    document.getElementById('kScroll').textContent = `${avgScroll}%`;
+
+    // Secciones
+    const secEntries = Object.entries(d.sections || {}).sort((a, b) => b[1] - a[1]);
+    const maxSec = secEntries.length ? Math.max(...secEntries.map(([, v]) => v), 1) : 1;
+    document.getElementById('sectionsBox').innerHTML = secEntries.length
+      ? secEntries.map(([name, sec]) => `<div class="bar-row"><div class="bar-head"><span>${name}</span><b>${Math.round(sec)} s</b></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((sec / maxSec) * 100)}%"></div></div></div>`).join('')
+      : '<p class="empty">Aún no hay tiempo registrado por sección. Navega por el sitio principal para generar datos.</p>';
+
+    // Clics
+    const clickEntries = Object.entries(d.clicks || {}).sort((a, b) => b[1] - a[1]);
+    document.getElementById('clicksBox').innerHTML = clickEntries.length
+      ? `<table><thead><tr><th>Botón / Acción</th><th>Clics</th></tr></thead><tbody>${clickEntries.map(([k, v]) => `<tr><td>${k}</td><td><b>${v}</b></td></tr>`).join('')}</tbody></table>`
+      : '<p class="empty">Aún no hay clics registrados.</p>';
+
+    // Scroll
+    const visits = Math.max(d.visits || 1, 1);
+    document.getElementById('scrollBox').innerHTML = [25, 50, 75, 100].map(p => {
+      const count = d.scroll?.[p] || 0;
+      const pct = Math.min(100, Math.round((count / visits) * 100));
+      return `<div class="bar-row"><div class="bar-head"><span>Llegaron al ${p}%</span><b>${count} (${pct}%)</b></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+    }).join('');
+
+    // Recientes
+    const recent = (d.recent || []).slice(0, 8);
+    document.getElementById('recentBox').innerHTML = recent.length
+      ? `<table><thead><tr><th>Evento</th><th>Hora</th></tr></thead><tbody>${recent.map(r => `<tr><td>${r.label}</td><td>${r.time}</td></tr>`).join('')}</tbody></table>`
+      : '<p class="empty">Sin eventos recientes.</p>';
+  };
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (confirm('¿Reiniciar todas las métricas registradas?')) {
+      localStorage.removeItem(KEY);
+      render();
+    }
+  });
+
+  document.getElementById('exportCsv').addEventListener('click', () => {
+    const d = load();
+    const rows = [['Tipo', 'Concepto', 'Valor']];
+    rows.push(['Resumen', 'Visitas', d.visits || 0]);
+    Object.entries(d.clicks || {}).forEach(([k, v]) => rows.push(['Clic', k, v]));
+    Object.entries(d.sections || {}).forEach(([k, v]) => rows.push(['Tiempo (seg)', k, Math.round(v)]));
+    const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = 'metricas-idea.csv';
+    a.click();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
