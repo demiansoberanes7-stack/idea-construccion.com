@@ -283,6 +283,9 @@ footer{background:#092b45;color:white;padding:65px 0 25px}.footer-grid{display:g
       const field = button.dataset.field; answers[field] = button.dataset.value;
       $$('.choice[data-field="'+field+'"]', wizard).forEach(b => b.classList.toggle('selected', b === button));
       next.disabled = false;
+      if (step < 3) {
+        setTimeout(() => { step++; render(); }, 180);
+      }
     }));
     $('#landSize').addEventListener('input', e => answers.size = e.target.value.trim());
     back.addEventListener('click', () => { if(step>0){step--;render();} });
@@ -290,7 +293,7 @@ footer{background:#092b45;color:white;padding:65px 0 25px}.footer-grid{display:g
       const key = ['city','land','type','budget'][step];
       if (!answers[key]) { $('#wizardError').textContent = 'Selecciona una opción para continuar.'; return; }
       if(step<3){step++;render();return;}
-      const msg = `Hola idëa, quiero orientación para mi proyecto.\nCiudad: ${answers.city}\nSituación: ${answers.land}\nMedidas: ${answers.size || 'Por definir'}\nTipo de proyecto: ${answers.type}\nRango de inversión: ${answers.budget}`;
+      const msg = ['*Solicitud de orientación — idëa Arquitectura y Construcción*', '', `• *Zona:* ${answers.city}`, `• *Situación del terreno:* ${answers.land}`, `• *Medidas aproximadas:* ${answers.size || 'Por definir'}`, `• *Tipo de proyecto:* ${answers.type}`, `• *Rango de inversión:* ${answers.budget}`].join('\n');
       window.open('https://wa.me/19094366121?text='+encodeURIComponent(msg),'_blank','noopener');
     });
     render();
@@ -316,7 +319,7 @@ footer{background:#092b45;color:white;padding:65px 0 25px}.footer-grid{display:g
     e.preventDefault();
     if (!leadForm.reportValidity()) return;
     const name = $('#leadName').value.trim(), phone = $('#leadPhone').value.trim(), city = $('#leadCity').value, land = $('#leadLand').value;
-    const msg = `Hola idëa, quiero información sobre un proyecto.\nNombre: ${name}\nMi WhatsApp: ${phone}\nCiudad: ${city}\nSituación del terreno: ${land}`;
+    const msg = ['*Nueva consulta de proyecto — idëa Arquitectura y Construcción*', '', `• *Nombre:* ${name}`, `• *WhatsApp:* ${phone}`, `• *Ciudad del proyecto:* ${city}`, `• *Situación del terreno:* ${land}`].join('\n');
     window.open('https://wa.me/19094366121?text='+encodeURIComponent(msg),'_blank','noopener');
   });
 
