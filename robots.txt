@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# Despacho de Arquitectura y Construcción Residencial en Tijuana, Baja California
